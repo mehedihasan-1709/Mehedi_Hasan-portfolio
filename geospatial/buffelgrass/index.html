@@ -240,6 +240,7 @@ footer p{margin:4px 0;max-width:72ch}
     <span><b>Mehedi Hasan</b> &nbsp;PhD student, Environmental Health Sciences, University of Arizona</span>
     <span><b>Course</b> GIST 501B</span>
     <span><b>Where</b> Saguaro National Park, Arizona</span>
+    <span><b>Built with</b> Google Earth Engine · R · Python</span>
   </div>
   <div class="kpis">
     <div class="kpi"><svg class="ico"><use href="#i-sat"/></svg>
@@ -350,6 +351,10 @@ footer p{margin:4px 0;max-width:72ch}
   <h2>A fair race between five kinds of imagery</h2>
   <p class="lede">The design is simple on purpose. Same locations, same model, same test — only the
     imagery changes. So whatever difference shows up, the imagery caused it.</p>
+  <p class="body" style="margin-top:14px">All imagery handling, sampling and classification were done in
+    <b>Google Earth Engine</b>, using a random forest of 300 trees. Every headline number was then
+    independently recalculated in <b>R</b> and <b>Python</b>, with a different random forest
+    implementation, as a check that nothing depended on one piece of software.</p>
 
   <figure>
     <div class="fh"><div class="ft"><span class="tag">Fig 3</span>How the test works</div></div>
@@ -401,6 +406,34 @@ footer p{margin:4px 0;max-width:72ch}
       that alone added <b>0.045</b>. That gap is the cleanest evidence that timing, not sharpness, is
       what was missing. <b>One honest wrinkle:</b> plain terrain data came second, without using any
       imagery at all. Slope and aspect alone predict a lot about where this grass grows.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Table 2</span>Accuracy assessment of the winning model</div>
+      <div class="fs">Error matrix for satellite embeddings, from predictions on points the model had
+        never seen, pooled across all five spatial folds.</div></div>
+    <div class="dt on"><table>
+      <thead><tr><th></th><th class="num">Model said absent</th><th class="num">Model said present</th>
+        <th class="num">Total</th><th class="num">Producer's accuracy</th></tr></thead>
+      <tbody>
+        <tr><td><b>Actually absent</b></td><td class="num">1,237</td><td class="num">350</td>
+          <td class="num">1,587</td><td class="num">77.9%</td></tr>
+        <tr class="hl"><td><b>Actually present</b></td><td class="num">180</td><td class="num">1,420</td>
+          <td class="num">1,600</td><td class="num">88.7%</td></tr>
+        <tr><td><b>Total</b></td><td class="num">1,417</td><td class="num">1,770</td>
+          <td class="num">3,187</td><td class="num"></td></tr>
+        <tr class="tot"><td><b>User's accuracy</b></td><td class="num">87.3%</td><td class="num">80.2%</td>
+          <td class="num"></td><td class="num"></td></tr>
+      </tbody></table>
+      <table style="margin-top:14px">
+        <thead><tr><th>Overall accuracy</th><th>Kappa</th><th>AUC</th></tr></thead>
+        <tbody><tr><td>0.834</td><td>0.667</td><td>0.896</td></tr></tbody></table>
+    </div>
+    <figcaption><b>Read the two diagonals.</b> Of 1,600 real buffelgrass locations the model found 1,420
+      — that's producer's accuracy, 88.7%. Of the 1,770 places it flagged, 1,420 were right — user's
+      accuracy, 80.2%. Kappa of 0.667 means it is doing substantially better than chance.
+      <b>But see Figure 6:</b> user's accuracy is measured on this balanced test set, and it does not
+      survive contact with a park that is only about 2% buffelgrass.</figcaption>
   </figure>
 
   <figure>
@@ -508,8 +541,10 @@ footer p{margin:4px 0;max-width:72ch}
           <tr class="hl"><td class="sw"><i style="background:#08363c"></i></td><td>over 45%</td><td class="num">244</td><td class="num">275</td></tr>
           <tr class="tot"><td></td><td>Worth searching (15% and above)</td><td class="num">9,038</td><td class="num">8,604</td></tr>
         </tbody></table>
-        <p class="mnote">The four shaded rows are the ground a field crew would actually cover.
-          Projection NAD83 / UTM Zone 12N; image about 90 km wide.</p>
+        <p class="mnote"><b>Change in mapped area, 2017 to 2024: 9,038 ha → 8,604 ha, a fall of 434 ha
+          (−4.8%).</b> The method's own year-to-year disagreement is 5.4%, so this change is smaller than
+          the measurement error and should not be read as real. The four shaded rows are the ground a
+          field crew would actually cover. Projection NAD83 / UTM Zone 12N; image about 90 km wide.</p>
       </div>
     </div></div>
     <figcaption><b>Flip between the years and almost nothing moves.</b> That's the point of Figure 9, seen
@@ -568,6 +603,7 @@ footer p{margin:4px 0;max-width:72ch}
       span 2005–2016 and were never checked for GPS accuracy, which matters at 10 m. And this is one
       landscape — nothing here has been tested anywhere else.</figcaption>
   </figure>
+
 </div></section>
 
 <!-- CONCLUSION -->
@@ -676,11 +712,11 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function Wof(h){return Math.max(330,Math.round(h.clientWidth||900));}
 
 var LADDER=[
- {k:'Satellite embeddings (whole year)',s:'Embeddings',n:'64 numbers · 10 m',auc:.896,oa:.834,hi:true},
- {k:'Terrain and climate only',s:'Terrain only',n:'4 variables · no imagery',auc:.856,oa:.772},
- {k:'Sentinel-2, four seasons',s:'S2 seasons',n:'36 bands · 10–20 m',auc:.840,oa:.764},
- {k:'NAIP aerial photos',s:'NAIP 0.6 m',n:'10 bands · 0.6 m',auc:.837,oa:.759},
- {k:'Sentinel-2, whole year averaged',s:'S2 average',n:'9 bands · 10–20 m',auc:.795,oa:.720}
+ {k:'Satellite embeddings (whole year)',s:'Embeddings',n:'64 numbers · 10 m',auc:.896,oa:.834,kap:.667,hi:true},
+ {k:'Terrain and climate only',s:'Terrain only',n:'4 variables · no imagery',auc:.856,oa:.762,kap:.524},
+ {k:'Sentinel-2, four seasons',s:'S2 seasons',n:'36 bands · 10–20 m',auc:.840,oa:.764,kap:.527},
+ {k:'NAIP aerial photos',s:'NAIP 0.6 m',n:'10 bands · 0.6 m',auc:.837,oa:.759,kap:.518},
+ {k:'Sentinel-2, whole year averaged',s:'S2 average',n:'9 bands · 10–20 m',auc:.795,oa:.720,kap:.441}
 ];
 var SEASON={lab:['Spring dry\n(Apr–Jun)','Monsoon\n(Jul–Sep)','Autumn\n(Oct–Dec)','Winter\n(Jan–Mar)','Whole year'],
   sh:['Spring','Monsoon','Autumn','Winter','Year'],
@@ -833,10 +869,10 @@ function drawLadder(){
   bindTip(host,tipFor(host),'rect[data-tip]');
   document.getElementById('t-ladder').innerHTML=
    '<table><thead><tr><th>Imagery</th><th>Detail</th><th class="num">AUC</th>'+
-   '<th class="num">Overall accuracy</th></tr></thead><tbody>'+
+   '<th class="num">Overall accuracy</th><th class="num">Kappa</th></tr></thead><tbody>'+
    LADDER.map(function(d){return '<tr'+(d.hi?' class="hl"':'')+'><td>'+d.k+'</td><td>'+d.n+
      '</td><td class="num">'+d.auc.toFixed(3)+'</td><td class="num">'+d.oa.toFixed(3)+
-     '</td></tr>';}).join('')+'</tbody></table>';
+     '</td><td class="num">'+d.kap.toFixed(3)+'</td></tr>';}).join('')+'</tbody></table>';
 }
 
 /* ---------- Fig 5 ---------- */
