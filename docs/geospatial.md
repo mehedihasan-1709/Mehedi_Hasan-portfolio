@@ -1,8 +1,19 @@
 # Geospatial Works
 
-My geospatial work uses GIS and spatial statistics to show where health risks and gaps in access cluster across Pima County and Tucson, Arizona. Each project below is an interactive ArcGIS StoryMap that combines maps, analysis, and narrative. Use **Quick preview** to look inside a story without leaving this page, or open the full story map for the complete analysis.
+My geospatial work uses GIS, remote sensing and spatial statistics to show where health risks, environmental hazards and gaps in access cluster across Pima County and Tucson, Arizona. Each project below is an interactive web report or ArcGIS StoryMap that combines maps, analysis, and narrative. Use **Quick preview** to look inside a project without leaving this page, or open it for the complete analysis.
 
 <div class="story-grid">
+  <div class="story-card">
+    <a class="story-thumb" href="buffelgrass/"><img src="../Images/geospatial/buffelgrass.jpeg" alt="Map of predicted buffelgrass around Saguaro National Park, Tucson" loading="lazy"></a>
+    <div class="story-body">
+      <h3>Finding Buffelgrass from Space</h3>
+      <p class="story-subtitle">Remote sensing of an invasive grass in Saguaro National Park</p>
+      <div class="story-tags"><span>Remote Sensing</span><span>Satellite Embeddings</span><span>Random Forest</span><span>Wildfire Risk</span></div>
+      <p>Buffelgrass is turning the Sonoran Desert into fuel for wildfire. This project compares five kinds of satellite and aerial imagery at 3,187 field-checked locations. Free 10 m data covering a whole year (AUC 0.896) beat 0.6 m aerial photos, so how often you look mattered more than how sharp the picture is. The model finds 80% of known patches by searching under 10% of the area.</p>
+      <details><summary>Quick preview</summary><iframe src="buffelgrass/" loading="lazy" title="Finding Buffelgrass from Space"></iframe></details>
+      <a class="story-link" href="buffelgrass/">Read full project →</a>
+    </div>
+  </div>
   <div class="story-card">
     <a class="story-thumb" href="https://arcg.is/Cq9D02" target="_blank" rel="noopener"><img src="../Images/geospatial/asthma-determinants-gwr.jpeg" alt="Spatial Determinants of Asthma Prevalence in Pima County" loading="lazy"></a>
     <div class="story-body">

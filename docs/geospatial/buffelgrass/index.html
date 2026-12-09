@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding buffelgrass from space — Saguaro National Park</title>
+<meta name="claude:search" content="A student project website about finding invasive buffelgrass in Saguaro National Park, Arizona, using free satellite data. It compares five kinds of satellite and aerial imagery and shows that cheap 10-metre imagery covering a whole year beats expensive 60-centimetre aerial photos from a single day. Includes a study area map, illustrated diagrams of how the grass invades, interactive charts and a probability map. Reads like a scientific poster laid out as a scrolling web page.">
+<meta name="description" content="A grass from Africa is turning the Sonoran Desert into something that burns. Finding it from space with free satellite data. GIST 501B mini project, University of Arizona.">
+<style>
+:root{
+  color-scheme:light;
+  --s0:#ffffff; --s1:#ffffff; --s2:#f5f7f7; --s3:#eaeeef;
+  --t1:#16191a; --t2:#596064; --t3:#878f94;
+  --line:#dfe4e6; --line2:#c4cbce;
+  --c1:#257de0; --c2:#f47230;
+  --ac:#116b68; --ac2:#0b4a4d; --acs:#e2f0ef;
+  --warn:#fdf2e3; --warn2:#e8cfa4;
+  --grid:#e9ecee; --maxw:1140px;
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;
+  --s0:#101213; --s1:#181a1b; --s2:#1e2122; --s3:#272b2d;
+  --t1:#f0f0f0; --t2:#a8afb4; --t3:#798085;
+  --line:#2d3234; --line2:#424a4d;
+  --c1:#338ced; --c2:#e76624;
+  --ac:#4fb8b1; --ac2:#7fd0c9; --acs:#15302f;
+  --warn:#2a2318; --warn2:#5c4a2a; --grid:#252a2b;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --s0:#101213; --s1:#181a1b; --s2:#1e2122; --s3:#272b2d;
+  --t1:#f0f0f0; --t2:#a8afb4; --t3:#798085;
+  --line:#2d3234; --line2:#424a4d;
+  --c1:#338ced; --c2:#e76624;
+  --ac:#4fb8b1; --ac2:#7fd0c9; --acs:#15302f;
+  --warn:#2a2318; --warn2:#5c4a2a; --grid:#252a2b;}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--s0);color:var(--t1);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+  line-height:1.16;letter-spacing:-.013em;font-weight:600;margin:0}
+a{color:inherit}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+.ico{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:-.13em;flex:none}
+
+/* nav */
+.bar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--s0) 90%,transparent);
+  backdrop-filter:saturate(1.7) blur(13px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:20px;height:54px}
+.back{font-size:13px;color:var(--t2);text-decoration:none;white-space:nowrap;padding-right:16px;border-right:1px solid var(--line)}
+.back:hover{color:var(--t1)}
+@media(max-width:600px){.back span{display:none}}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.logo .ico{width:17px;height:17px;color:var(--ac)}
+.nv{display:flex;gap:16px;margin-left:auto;font-size:13.5px;overflow-x:auto;scrollbar-width:none}
+.nv::-webkit-scrollbar{display:none}
+.nv a{color:var(--t2);text-decoration:none;white-space:nowrap;padding:4px 0;border-bottom:2px solid transparent}
+.nv a:hover{color:var(--t1)}
+.nv a.on{color:var(--t1);border-bottom-color:var(--ac)}
+.tb{border:1px solid var(--line2);background:var(--s1);color:var(--t2);border-radius:7px;
+  width:33px;height:29px;cursor:pointer;font-size:13px;flex:none}
+
+/* hero */
+.hero{padding:52px 0 32px;border-bottom:1px solid var(--line)}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ac);font-weight:700;margin-bottom:15px}
+.kicker .ico{width:14px;height:14px}
+.hero h1{font-size:clamp(32px,5.3vw,56px);max-width:16ch}
+.sub{font-size:clamp(17px,2vw,20px);color:var(--t2);max-width:56ch;margin:20px 0 0}
+.who{margin-top:26px;padding-top:17px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:5px 28px;font-size:13.5px;color:var(--t2)}
+.who b{color:var(--t1);font-weight:600}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:28px}
+.kpi{background:var(--s1);padding:16px 15px}
+.kpi .ico{width:16px;height:16px;color:var(--ac);margin-bottom:7px;display:block}
+.kpi .n{font-family:ui-serif,Georgia,serif;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.kpi .l{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.36}
+
+/* sections */
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.sn{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;
+  background:var(--acs);color:var(--ac);font-size:12px;font-weight:700;flex:none}
+.sn .ico{width:14px;height:14px}
+.slab{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);font-weight:700}
+section h2{font-size:clamp(24px,3vw,32px);max-width:22ch}
+.body{max-width:66ch}
+.body p{margin:14px 0}
+.lede{font-size:18.5px;color:var(--t2);max-width:62ch;margin:14px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:0}}
+
+/* abstract */
+.abs{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:24px 28px;margin-top:16px}
+.abs p{margin:0;font-size:16.5px;line-height:1.7}
+.wc{font-size:12px;color:var(--t3);margin-top:12px;text-align:right}
+
+/* figures */
+figure{margin:24px 0 0;background:var(--s1);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fh{padding:15px 19px 0}
+.ft{font-family:ui-serif,Georgia,serif;font-size:17px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.ft .tag{font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ac);flex:none}
+.fs{font-size:13px;color:var(--t2);margin-top:4px;max-width:80ch;line-height:1.46}
+.fb{padding:9px 11px 3px;position:relative}
+figcaption{padding:12px 19px 15px;font-size:13px;color:var(--t2);border-top:1px solid var(--line);
+  margin-top:5px;line-height:1.5}
+figcaption b{color:var(--t1)}
+.tools{display:flex;gap:7px;padding:0 19px 11px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line2);background:var(--s1);color:var(--t2);
+  border-radius:999px;padding:4px 12px;cursor:pointer;font-family:inherit}
+.chip:hover{color:var(--t1);border-color:var(--t3)}
+.chip[aria-pressed="true"]{background:var(--t1);color:var(--s1);border-color:var(--t1)}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.axis{font-size:11.5px;fill:var(--t3)}
+.lab{font-size:12.5px;fill:var(--t2)}
+.labv{font-size:12.5px;fill:var(--t1);font-weight:600}
+.gl{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--line2);stroke-width:1}
+img.full{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scrollx img{min-width:100%}
+@media(max-width:760px){.scrollx img{min-width:740px}
+  .scrollx::after{content:"";display:block}}
+.swipe{font-size:11.5px;color:var(--t3);margin:6px 0 0;display:none}
+@media(max-width:760px){.swipe{display:block}}
+
+.dt{display:none;padding:2px 19px 16px;overflow-x:auto}
+.dt.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--t2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;
+  border-bottom:1px solid var(--line2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--acs)}
+
+.tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .09s;z-index:20;
+  background:var(--t1);color:var(--s1);font-size:12.5px;line-height:1.45;padding:7px 10px;
+  border-radius:7px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.lg{display:flex;gap:15px;flex-wrap:wrap;padding:2px 19px 7px;font-size:12.5px;color:var(--t2)}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* map */
+.mb{background:var(--s2);border-radius:10px;padding:9px;position:relative}
+.ms{position:relative;width:100%;aspect-ratio:1504/750}
+.ms img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  transition:opacity .25s;background:#fff;border-radius:6px}
+.ms img[data-off]{opacity:0}
+.carto{position:absolute;inset:0;pointer-events:none}
+.mleg{margin-top:10px}
+.mleg table{width:auto;min-width:330px;font-size:12.5px}
+.mleg th,.mleg td{padding:5px 12px 5px 0;border-bottom:1px solid var(--line)}
+.mleg th{font-size:11px}
+.mleg td.sw{width:25px;padding-right:8px}
+.mleg td.sw i{display:block;width:20px;height:13px;border-radius:2px;border:1px solid rgba(128,128,128,.35)}
+.mleg tr.hl td{background:transparent;font-weight:600;color:var(--t1)}
+.mleg tr.tot td{border-bottom:0;border-top:1px solid var(--line2);font-weight:700;color:var(--t1);padding-top:7px}
+.mnote{font-size:12px;color:var(--t2);line-height:1.5;margin:9px 0 0;max-width:80ch}
+.mnote b{color:var(--t1)}
+
+/* cards & callouts */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:18px 19px}
+.card .ico{width:20px;height:20px;color:var(--ac);margin-bottom:9px;display:block}
+.card h3{font-size:16.5px;margin:0 0 6px}
+.card p{margin:0;font-size:14.5px;color:var(--t2);line-height:1.52}
+.warn{background:var(--warn);border:1px solid var(--warn2);border-radius:11px;padding:15px 18px;
+  margin:22px 0;font-size:14.5px;line-height:1.55;display:flex;gap:12px}
+.warn .ico{width:19px;height:19px;color:#b07a2e;margin-top:2px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+@media(max-width:860px){.pg{grid-template-columns:1fr}}
+.pg>div{background:var(--s1);padding:17px 19px}
+.pg h3{font-size:15.5px;margin:0 0 8px;display:flex;align-items:center;gap:7px}
+.pg h3 .ico{width:16px;height:16px}
+.cl{list-style:none;padding:0;margin:0}
+.cl li{padding:9px 0 9px 25px;border-bottom:1px solid var(--line);position:relative;
+  font-size:14px;line-height:1.48;color:var(--t2)}
+.cl li:last-child{border-bottom:0}
+.cl li::before{position:absolute;left:0;top:9px;font-weight:700;font-size:12.5px}
+.cl li.y::before{content:"\2713";color:var(--ac)}
+.cl li.n::before{content:"\2715";color:var(--c2)}
+
+.ql{counter-reset:q;list-style:none;padding:0;margin:18px 0 0}
+.ql li{counter-increment:q;position:relative;padding:13px 0 13px 44px;border-top:1px solid var(--line);font-size:16.5px}
+.ql li::before{content:"Q" counter(q);position:absolute;left:0;top:14px;font-size:12px;font-weight:700;color:var(--ac)}
+
+.refs{list-style:none;padding:0;margin:16px 0 0;font-size:13.5px;columns:2;column-gap:38px}
+@media(max-width:860px){.refs{columns:1}}
+.refs li{padding:9px 0;border-bottom:1px solid var(--line);line-height:1.48;color:var(--t2);break-inside:avoid}
+.refs b{color:var(--t1);font-weight:600}
+.refs a{color:var(--ac);text-decoration:none;word-break:break-word}
+
+footer{padding:34px 0 56px;color:var(--t3);font-size:13px}
+footer p{margin:4px 0;max-width:72ch}
+@media print{.bar,.tools,.tb{display:none}body{font-size:10.5pt}
+  section{page-break-inside:avoid;padding:18px 0}.dt{display:block!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 .5-2S6 11 6 14a6 6 0 0 0 12 0c0-5-6-12-6-12z"/></symbol>
+<symbol id="i-sat" viewBox="0 0 24 24"><path d="M6 10 10 6M3 13l8-8M13 3l8 8-4 4-8-8zM11 13l-8 8 4 4"/><circle cx="17" cy="17" r="3"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 9v5M12 17.5v.5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M7 17v-6M12 17V5M17 17v-9"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 1 6.5 18H20v4H6.5A2.5 2.5 0 0 1 4 20.5z"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 2v7L4 19a2 2 0 0 0 1.8 3h12.4A2 2 0 0 0 20 19l-5-10V2M8 2h8M6.5 14h11"/></symbol>
+<symbol id="i-grass" viewBox="0 0 24 24"><path d="M12 22V9M12 22c0-6-3-9-7-11 0 5 2 9 7 11zM12 22c0-6 3-9 7-11 0 5-2 9-7 11zM12 9c0-3 1-5 2-7-2 .5-3 2-3 4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5.5 6L20 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
+</defs></svg>
+
+<div class="bar"><div class="wrap">
+  <a class="back" href="../" title="Back to Geospatial Works">&larr;<span> Geospatial Works</span></a>
+  <div class="logo"><svg class="ico"><use href="#i-grass"/></svg>Buffelgrass</div>
+  <nav class="nv">
+    <a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#methods">Methods</a>
+    <a href="#results">Results</a><a href="#discussion">Discussion</a>
+    <a href="#conclusion">Conclusion</a><a href="#refs">References</a>
+  </nav>
+  <button class="tb" id="tbtn" aria-label="Toggle dark mode" title="Light / dark">◐</button>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker"><svg class="ico"><use href="#i-fire"/></svg>Mini Project · Remote Sensing Science</div>
+  <h1>A grass from Africa is teaching the desert to burn</h1>
+  <p class="sub">Can we find it from space? It turns out the trick isn't sharper pictures.
+     It's watching the same place all year.</p>
+  <div class="who">
+    <span><b>Mehedi Hasan</b> &nbsp;PhD student, Environmental Health Sciences, University of Arizona</span>
+    <span><b>Course</b> GIST 501B</span>
+    <span><b>Where</b> Saguaro National Park, Arizona</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><svg class="ico"><use href="#i-sat"/></svg>
+      <div class="n">0.896</div><div class="l">Accuracy of free 10 m satellite data — the winner</div></div>
+    <div class="kpi"><svg class="ico"><use href="#i-layers"/></svg>
+      <div class="n">0.837</div><div class="l">Accuracy of 0.6 m aerial photos — 16× sharper, and it lost</div></div>
+    <div class="kpi"><svg class="ico"><use href="#i-search"/></svg>
+      <div class="n">8.5×</div><div class="l">Less ground to walk to find the same number of patches</div></div>
+    <div class="kpi"><svg class="ico"><use href="#i-warn"/></svg>
+      <div class="n">1 in 13</div><div class="l">How often a "found it" pixel is really buffelgrass out in the field</div></div>
+    <div class="kpi"><svg class="ico"><use href="#i-cal"/></svg>
+      <div class="n">5.4%</div><div class="l">Error between years — so small changes can't be trusted</div></div>
+  </div>
+</div></header>
+
+<main>
+
+<!-- ABSTRACT -->
+<section id="abstract"><div class="wrap">
+  <div class="shead"><div class="sn"><svg class="ico"><use href="#i-book"/></svg></div>
+    <div class="slab">Abstract</div></div>
+  <div class="abs"><p>
+    Buffelgrass is an African grass brought to the Sonoran Desert for cattle feed. It fills the open
+    gravel between desert shrubs, and that turns a landscape that rarely burns into one that can carry
+    fire. Saguaros and palo verdes cannot survive fire, so this matters. Park managers at Saguaro
+    National Park need to know whether scattered patches are joining up into continuous fuel — but
+    first they need to be able to find the grass at all, and twenty years of satellite studies have
+    struggled to do that. Every one of those studies reached the same conclusion: we need sharper
+    pictures. This project asks a different question. What if the problem is not how <i>sharp</i> the
+    picture is, but how <i>often</i> we look? I compared five kinds of satellite and aerial data on the
+    same 3,187 field-verified locations, using the same computer model and the same testing method
+    every time, so the only thing that changed was the imagery. New "satellite embedding" data, which
+    squeezes a full year of observations into one summary per 10-metre pixel, scored highest
+    (AUC 0.896). It beat 0.6-metre aerial photographs (0.837), which are sixteen times sharper and far
+    more expensive. Simply splitting the year into four seasons, with no change in sharpness at all,
+    improved results by a wide margin — strong evidence that timing matters more than resolution. The
+    most useful season turned out to be the dry spring before the monsoon, not the green monsoon
+    itself. One important caution: on a balanced test set the model looks 80% reliable, but because
+    buffelgrass covers only a small slice of the park, only about one flagged pixel in thirteen would
+    really be buffelgrass. So this is not a map of where the grass is. It is a very good guide to
+    where to go looking — it finds four-fifths of known patches in under a tenth of the search area.
+  </p><div class="wc">299 words</div></div>
+</div></section>
+
+<!-- INTRODUCTION -->
+<section id="intro"><div class="wrap">
+  <div class="shead"><div class="sn">1</div><div class="slab">Introduction</div></div>
+  <h2>Why one grass is such a big problem</h2>
+  <p class="lede">The Sonoran Desert never evolved with fire. Buffelgrass changes that, and it does it
+    by filling in the empty spaces.</p>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 1</span>What buffelgrass actually does</div>
+      <div class="fs">Left: healthy desert. Shrubs and cacti sit apart, separated by bare gravel, and a
+        fire cannot cross the gaps. Right: the same place after buffelgrass. Original illustration.</div></div>
+    <div class="fb"><div id="f-plant"></div></div>
+    <figcaption><b>The gaps are the whole story.</b> A fire needs continuous fuel to spread. Native
+      desert plants grow apart from each other, so a flame goes out before it reaches the next bush.
+      Buffelgrass grows in dense clumps that fill those gaps, and it stays standing and dry for months.
+      Once the gaps close, fire can run — and <b>saguaro and palo verde have no way to survive it</b>
+      (D'Antonio &amp; Vitousek 1992; McDonald &amp; McPherson 2013).</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 2</span>Where this study takes place</div>
+      <div class="fs">Saguaro National Park sits in two pieces on either side of Tucson, Arizona.
+        The analysis covers a wider 397,006-hectare area of suitable habitat around both.</div></div>
+    <div class="fb"><div class="scrollx"><img class="full" src="study_area.png"
+      alt="Study area map: Saguaro National Park districts either side of Tucson, Arizona, with predicted buffelgrass, habitat envelope, Pima County outline, scale bar, north arrow and Arizona inset"></div>
+      <p class="swipe">Swipe the map sideways to see all of it →</p></div>
+    <figcaption>The teal patches are where this project's model predicts buffelgrass. They cluster on the
+      rocky slopes of both mountain ranges and stop at the flat valley floor. Boundaries from the US
+      Census Bureau; projection NAD83 / UTM Zone 12N.</figcaption>
+  </figure>
+
+  <div class="two">
+    <div class="body">
+      <h3 style="font-size:19px;margin-top:8px">What people have tried</h3>
+      <p>Researchers have been trying to spot this grass from the air since the 2000s, and the story is
+      remarkably consistent. Field spectrometers found the grass looks too much like everything else
+      (Olsson et al. 2011). A study using daily MODIS images found about half the patches
+      (Wallace et al. 2016). The most successful attempt gave up on free imagery and bought 2-metre
+      commercial satellite pictures, training them with 12-centimetre drone photos (Elkind et al. 2019).
+      A 2025 NASA team found no usable signal and recommended — again — buying sharper imagery
+      (NASA DEVELOP 2025).</p>
+    </div>
+    <div class="body">
+      <h3 style="font-size:19px;margin-top:8px">What this project tries instead</h3>
+      <p>Every one of those studies treated this as a <i>sharpness</i> problem. But buffelgrass may not
+      look different from native plants on any single day — it may just keep a <i>different schedule</i>.
+      It greens up and dries out at its own pace.</p>
+      <p>New data called <b>satellite embeddings</b> makes that testable. Instead of recording what a
+      pixel looked like on one date, it compresses a whole year of observations into a single summary of
+      how that pixel behaved (Brown et al. 2025). If timing is the signal, this should win.</p>
+    </div>
+  </div>
+
+  <ol class="ql">
+    <li>Which kind of imagery actually finds buffelgrass best — and does sharper really mean better?</li>
+    <li>If timing matters, <i>which</i> part of the year gives it away?</li>
+    <li>Can we trust the result well enough to use it, and could it detect the patches spreading?</li>
+  </ol>
+</div></section>
+
+<!-- METHODS -->
+<section id="methods"><div class="wrap">
+  <div class="shead"><div class="sn">2</div><div class="slab">Methods</div></div>
+  <h2>A fair race between five kinds of imagery</h2>
+  <p class="lede">The design is simple on purpose. Same locations, same model, same test — only the
+    imagery changes. So whatever difference shows up, the imagery caused it.</p>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 3</span>How the test works</div></div>
+    <div class="fb"><div id="f-flow"></div></div>
+    <figcaption><b>Step 3 is the one that keeps this honest.</b> The field records come in tight clusters.
+      If you split them randomly for testing, the computer ends up tested on points sitting a few metres
+      from ones it already learned — like getting the exam questions in advance. So I divided the map
+      into 1 km squares and kept whole squares together (Roberts et al. 2017). The 3,187 points sit in
+      only 426 squares, and that smaller number is the real sample size.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Table 1</span>The five contenders, and where the data comes from</div>
+      <div class="fs">Everything here is free and public. No commercial imagery was bought.</div></div>
+    <div class="dt on"><table>
+      <thead><tr><th>Imagery</th><th class="num">Detail</th><th>What it captures</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td><b>Satellite embeddings</b></td><td class="num">10 m</td><td>A whole year, summarised into 64 numbers per pixel</td><td>Google / AlphaEarth</td></tr>
+        <tr><td>Terrain &amp; climate</td><td class="num">10–800 m</td><td>Slope, aspect, winter temperature — no imagery at all</td><td>USGS / PRISM</td></tr>
+        <tr><td>Sentinel-2, four seasons</td><td class="num">10–20 m</td><td>The same year, split into four 3-month pictures</td><td>Copernicus</td></tr>
+        <tr><td>NAIP aerial photos</td><td class="num">0.6 m</td><td>One very sharp snapshot; greenness and its patchiness</td><td>USDA</td></tr>
+        <tr><td>Sentinel-2, whole year</td><td class="num">10–20 m</td><td>One average picture of the year</td><td>Copernicus</td></tr>
+      </tbody></table></div>
+    <figcaption><b>Where the "right answers" come from, and why that matters.</b> 1,600 confirmed
+      buffelgrass locations from a public US Geological Survey dataset (Jarnevich &amp; Young 2018),
+      plus 1,587 comparison points. Two honest caveats: these records were collected over about a
+      decade (2005–2016) and stored at each spot's <i>highest ever</i> recorded cover, so they show
+      where the grass has <i>ever</i> been rather than where it was in any one year. And the comparison
+      points were generated by computer, not confirmed empty by anyone walking the ground. Both facts
+      limit what the results below can claim.</figcaption>
+  </figure>
+</div></section>
+
+<!-- RESULTS -->
+<section id="results"><div class="wrap">
+  <div class="shead"><div class="sn">3</div><div class="slab">Results</div></div>
+  <h2>Sharper lost. Timing won.</h2>
+  <p class="lede">Scores below are AUC — a measure from 0.5 (useless, a coin flip) to 1.0 (perfect).</p>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 4</span>Which imagery found the grass best</div>
+      <div class="fs">All five tested on identical points with identical methods. Hover any bar for detail.</div></div>
+    <div class="tools"><button class="chip" data-tab="ladder" aria-pressed="false">Show the numbers</button></div>
+    <div class="fb" id="f-ladder"></div>
+    <div class="dt" id="t-ladder"></div>
+    <figcaption><b>The expensive sharp photos came fourth.</b> Free 10-metre data covering a full year
+      beat 0.6-metre aerial photos from a single day. And look at the two Sentinel-2 rows: same
+      satellite, same sharpness, same year — the only difference is splitting it into four seasons, and
+      that alone added <b>0.045</b>. That gap is the cleanest evidence that timing, not sharpness, is
+      what was missing. <b>One honest wrinkle:</b> plain terrain data came second, without using any
+      imagery at all. Slope and aspect alone predict a lot about where this grass grows.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 5</span>Which season gives it away</div>
+      <div class="fs">Tested separately in a very wet monsoon year and a normal one, to be sure the
+        answer wasn't a fluke of one odd summer.</div></div>
+    <div class="lg"><span><i style="background:var(--c1)"></i>2021 — third-wettest monsoon on record</span>
+      <span><i style="background:var(--c2)"></i>2024 — normal monsoon</span></div>
+    <div class="tools"><button class="chip" data-tab="season" aria-pressed="false">Show the numbers</button></div>
+    <div class="fb" id="f-season"></div>
+    <div class="dt" id="t-season"></div>
+    <figcaption><b>The dry spring wins — not the green summer.</b> I expected the monsoon to be best:
+      buffelgrass greens up fast after rain, so that seemed the obvious moment to catch it. It came
+      <i>worst</i> in 2021 and third in 2024. The likely reason is that monsoon rain greens up everything
+      at once, so the grass blends in. In the dry spring it stands out. That's a reasonable explanation,
+      not a proven one — this study measured accuracy, not plant growth.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 6</span>Why "80% accurate" is misleading</div>
+      <div class="fs">The same model, judged against a realistic amount of buffelgrass on the ground.</div></div>
+    <div class="tools"><button class="chip" data-tab="prev" aria-pressed="false">Show the numbers</button></div>
+    <div class="fb" id="f-prev"></div>
+    <div class="dt" id="t-prev"></div>
+    <figcaption><b>This is the result that changes how you'd use the map.</b> Tests use a 50/50 mix of
+      buffelgrass and not-buffelgrass, and there the model is right 80% of the time it says "found it."
+      But the real park is maybe 2% buffelgrass. Hunting for something rare means most alarms are false:
+      at 2%, only about <b>1 in 13</b> flagged pixels would really be buffelgrass. Nothing is wrong with
+      the model — this is just what rare things do to accuracy numbers (Olofsson et al. 2014). It also
+      explains a puzzle in the published literature, where a study reported 93% overall accuracy while
+      noting its "found it" calls were often wrong. Both things were true at once.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 7</span>So what <i>is</i> it good for? Deciding where to walk.</div>
+      <div class="fs">How much of the park you'd have to search, against how many known patches you'd find.</div></div>
+    <div class="lg"><span><i style="background:var(--c1)"></i>Search guided by the model</span>
+      <span><i style="background:var(--t3)"></i>Searching at random</span></div>
+    <div class="tools"><button class="chip" data-tab="search" aria-pressed="false">Show the numbers</button></div>
+    <div class="fb" id="f-search"></div>
+    <div class="dt" id="t-search"></div>
+    <figcaption><b>This is the practical payoff.</b> Follow the model and you find <b>80% of known
+      patches by searching under 10%</b> of the suitable habitat — about <b>8.5 times</b> more efficient
+      than wandering. For a park with a short field season and a small crew, that is the difference
+      between covering the problem and not.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 8</span>Big patches are easy. Lone plants are not.</div></div>
+    <div class="tools"><button class="chip" data-tab="patch" aria-pressed="false">Show the numbers</button></div>
+    <div class="fb" id="f-patch"></div>
+    <div class="dt" id="t-patch"></div>
+    <figcaption><b>Good news and bad news in one chart.</b> The method is best at spotting big connected
+      patches — exactly the ones that create fire risk. But it is weakest on isolated plants, and those
+      are what you most want to catch early, before they become a patch.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 9</span>Has it spread since 2017? We can't tell.</div>
+      <div class="fs">Model performance for four separate years, and how much the map disagrees with
+        itself between years.</div></div>
+    <div class="tools"><button class="chip" data-tab="temp" aria-pressed="false">Show the numbers</button></div>
+    <div class="fb" id="f-temp"></div>
+    <div class="dt" id="t-temp"></div>
+    <figcaption><b>A negative result, reported honestly.</b> The mapped area shrank 4.8% between 2017 and
+      2024 — but the method disagrees with itself by 5.4% from year to year anyway. The change is smaller
+      than the wobble, so it means nothing. The correct conclusion is <b>"we can't detect a change,"</b>
+      which is not the same as <b>"nothing changed."</b></figcaption>
+  </figure>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 10</span>The map itself</div>
+      <div class="fs">Predicted buffelgrass probability at 10 m. Six classes; the break at 0.15 is the
+        search threshold from Figure 7. Click the years to compare.</div></div>
+    <div class="tools">
+      <button class="chip" data-map="2017" aria-pressed="false">2017</button>
+      <button class="chip" data-map="2024" aria-pressed="true">2024</button>
+    </div>
+    <div class="fb"><div class="mb">
+      <div class="ms">
+        <img src="prob_2017.png" alt="Predicted buffelgrass probability across the study area, 2017" id="m17" data-off>
+        <img src="prob_2024.png" alt="Predicted buffelgrass probability across the study area, 2024" id="m24">
+        <svg class="carto" viewBox="0 0 1504 750" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <g transform="translate(1416,54)">
+            <polygon points="0,-30 9,10 0,2 -9,10" fill="#2b3134"/>
+            <text x="0" y="31" text-anchor="middle" font-size="19" font-weight="700"
+                  fill="#2b3134" font-family="Georgia,serif">N</text></g>
+          <g transform="translate(1086,700)">
+            <rect x="0" y="0" width="83.4" height="9" fill="#2b3134"/>
+            <rect x="83.4" y="0" width="83.4" height="9" fill="#fff" stroke="#2b3134" stroke-width="1"/>
+            <rect x="166.8" y="0" width="166.8" height="9" fill="#2b3134"/>
+            <text x="0" y="-6" text-anchor="middle" font-size="14" fill="#2b3134">0</text>
+            <text x="166.8" y="-6" text-anchor="middle" font-size="14" fill="#2b3134">10</text>
+            <text x="333.4" y="-6" text-anchor="middle" font-size="14" fill="#2b3134">20 km</text></g>
+        </svg>
+      </div>
+      <div class="mleg"><table>
+        <thead><tr><th colspan="2">Chance of buffelgrass</th><th class="num">2017 (ha)</th><th class="num">2024 (ha)</th></tr></thead>
+        <tbody>
+          <tr><td class="sw"><i style="background:#deeeec"></i></td><td>under 10%</td><td class="num">40,714</td><td class="num">38,200</td></tr>
+          <tr><td class="sw"><i style="background:#a7d4d0"></i></td><td>10 – 15%</td><td class="num">6,912</td><td class="num">6,705</td></tr>
+          <tr class="hl"><td class="sw"><i style="background:#68b5b1"></i></td><td>15 – 20%</td><td class="num">3,971</td><td class="num">3,690</td></tr>
+          <tr class="hl"><td class="sw"><i style="background:#2f8e8d"></i></td><td>20 – 30%</td><td class="num">3,449</td><td class="num">3,215</td></tr>
+          <tr class="hl"><td class="sw"><i style="background:#146164"></i></td><td>30 – 45%</td><td class="num">1,374</td><td class="num">1,425</td></tr>
+          <tr class="hl"><td class="sw"><i style="background:#08363c"></i></td><td>over 45%</td><td class="num">244</td><td class="num">275</td></tr>
+          <tr class="tot"><td></td><td>Worth searching (15% and above)</td><td class="num">9,038</td><td class="num">8,604</td></tr>
+        </tbody></table>
+        <p class="mnote">The four shaded rows are the ground a field crew would actually cover.
+          Projection NAD83 / UTM Zone 12N; image about 90 km wide.</p>
+      </div>
+    </div></div>
+    <figcaption><b>Flip between the years and almost nothing moves.</b> That's the point of Figure 9, seen
+      directly: the two surfaces differ by less than the method's own year-to-year wobble.</figcaption>
+  </figure>
+</div></section>
+
+<!-- DISCUSSION -->
+<section id="discussion"><div class="wrap">
+  <div class="shead"><div class="sn">4</div><div class="slab">Discussion</div></div>
+  <h2>What this means — and what it doesn't</h2>
+
+  <div class="cards">
+    <div class="card"><svg class="ico"><use href="#i-cal"/></svg>
+      <h3>We were optimising the wrong thing</h3>
+      <p>Twenty years of asking for sharper pictures, when the missing ingredient was time. Free imagery
+      watched across a year beat photos sixteen times sharper taken on one day.</p></div>
+    <div class="card"><svg class="ico"><use href="#i-warn"/></svg>
+      <h3>But terrain alone came second</h3>
+      <p>Slope and aspect scored 0.856 with no imagery at all. Satellite embeddings may partly be
+      learning the shape of the land, so I can't claim they see the plant itself.</p></div>
+    <div class="card"><svg class="ico"><use href="#i-target"/></svg>
+      <h3>Use it as a search plan, not a map</h3>
+      <p>Most flagged pixels are false alarms, so don't treat it as truth. Do treat it as a very good
+      ranking of where a crew should spend its time.</p></div>
+    <div class="card"><svg class="ico"><use href="#i-flask"/></svg>
+      <h3>The spread question stays open</h3>
+      <p>Not because the model is weak, but because the field records span a decade. A model trained on
+      "ever seen here" cannot tell you about any single year.</p></div>
+  </div>
+
+  <figure>
+    <div class="fh"><div class="ft"><span class="tag">Fig 11</span>What the evidence supports</div>
+      <div class="fs">Things I tested, found didn't hold up, and dropped are listed here too, rather than
+        quietly left out.</div></div>
+    <div class="pg">
+      <div><h3><svg class="ico" style="color:var(--ac)"><use href="#i-check"/></svg>Supported</h3>
+        <ul class="cl">
+          <li class="y">Year-long 10 m data beats sharp single-date photos here.</li>
+          <li class="y">Timing is the missing signal — seasons alone added 0.045 at the same sharpness.</li>
+          <li class="y">The dry pre-monsoon spring is the best time to look, in two very different years.</li>
+          <li class="y">Reported accuracy and real-world reliability differ enormously for a rare plant.</li>
+          <li class="y">The model cuts search effort roughly 8.5-fold.</li>
+        </ul></div>
+      <div><h3><svg class="ico" style="color:var(--c2)"><use href="#i-warn"/></svg>Not supported — dropped</h3>
+        <ul class="cl">
+          <li class="n">That buffelgrass has spread. The change is inside the noise.</li>
+          <li class="n">That embeddings beat terrain. The gap is small and untested.</li>
+          <li class="n">That the spring advantage is about plant growth. Plausible, unmeasured.</li>
+          <li class="n">That false alarms are really undiscovered patches. Didn't hold up.</li>
+          <li class="n">That a non-expert can confirm these patches by eye in aerial photos. I tried. You can't.</li>
+        </ul></div>
+    </div>
+    <figcaption><b>Main limitations.</b> The "empty" comparison points were generated by computer, not
+      checked in the field. The real sample size is 426 map squares, not 3,187 points. The field records
+      span 2005–2016 and were never checked for GPS accuracy, which matters at 10 m. And this is one
+      landscape — nothing here has been tested anywhere else.</figcaption>
+  </figure>
+</div></section>
+
+<!-- CONCLUSION -->
+<section id="conclusion"><div class="wrap">
+  <div class="shead"><div class="sn">5</div><div class="slab">Conclusion</div></div>
+  <h2>Look more often, not more closely</h2>
+  <div class="body" style="max-width:72ch">
+    <p>Five kinds of imagery, one fair race. The winner was the cheapest and the blurriest — free
+    10-metre satellite data that happens to cover the entire year. The clearest proof sits inside the
+    results: keeping the satellite and the sharpness identical, and only splitting the year into
+    seasons, improved detection substantially. That's timing doing the work, not resolution.</p>
+    <p>The best moment to look is the dry spring, not the green monsoon. The model can't be read as a
+    map of where the grass is, but it is an excellent guide to where to search. And it cannot yet
+    answer the question the park most wants answered — whether patches are merging — because the
+    available field records simply aren't precise enough in time to support that.</p>
+    <p>The encouraging part is the cost. A free, global dataset that updates every year did better here
+    than commercial imagery, which puts this kind of monitoring within reach of the agencies who
+    actually have to manage the problem.</p>
+  </div>
+</div></section>
+
+<!-- REFERENCES -->
+<section id="refs"><div class="wrap">
+  <div class="shead"><div class="sn"><svg class="ico"><use href="#i-book"/></svg></div>
+    <div class="slab">References</div></div>
+  <h2>Sources</h2>
+  <ul class="refs">
+    <li><b>Brown, C. F., Kazmierski, M. R., Pasquarella, V. J., Rucklidge, W. J., et al.</b> (2025). AlphaEarth Foundations: An embedding field model for accurate and efficient global mapping from sparse label data. <i>arXiv</i>:2507.22291. <a href="https://arxiv.org/abs/2507.22291">https://arxiv.org/abs/2507.22291</a></li>
+    <li><b>D'Antonio, C. M., &amp; Vitousek, P. M.</b> (1992). Biological invasions by exotic grasses, the grass/fire cycle, and global change. <i>Annual Review of Ecology and Systematics</i>, <i>23</i>, 63–87. <a href="https://doi.org/10.1146/annurev.es.23.110192.000431">https://doi.org/10.1146/annurev.es.23.110192.000431</a></li>
+    <li><b>Elkind, K., Sankey, T. T., Munson, S. M., &amp; Aslan, C. E.</b> (2019). Invasive buffelgrass detection using high-resolution satellite and UAV imagery on Google Earth Engine. <i>Remote Sensing in Ecology and Conservation</i>, <i>5</i>(4), 318–331. <a href="https://doi.org/10.1002/rse2.116">https://doi.org/10.1002/rse2.116</a></li>
+    <li><b>Jarnevich, C. S., &amp; Young, N. E.</b> (2018). <i>Data for forecasting buffelgrass distribution with global distribution data, local data, and physiological information</i> [Data set]. U.S. Geological Survey. <a href="https://doi.org/10.5066/P9Y99UFF">https://doi.org/10.5066/P9Y99UFF</a></li>
+    <li><b>Jarnevich, C. S., Young, N. E., Talbert, M., &amp; Talbert, C.</b> (2018). Forecasting an invasive species' distribution with global distribution data, local data, and physiological information. <i>Ecosphere</i>, <i>9</i>(5), e02279. <a href="https://doi.org/10.1002/ecs2.2279">https://doi.org/10.1002/ecs2.2279</a></li>
+    <li><b>Jarnevich, C. S., Young, N. E., Cullinane Thomas, C., Grissom, P., Backer, D., &amp; Frid, L.</b> (2020). Assessing ecological uncertainty and simulation model sensitivity to evaluate an invasive plant species' potential impacts to the landscape. <i>Scientific Reports</i>, <i>10</i>, 19069. <a href="https://doi.org/10.1038/s41598-020-75325-w">https://doi.org/10.1038/s41598-020-75325-w</a></li>
+    <li><b>McDonald, C. J., &amp; McPherson, G. R.</b> (2013). Creating hotter fires in the Sonoran Desert: Buffelgrass produces copious fuels and high fire temperatures. <i>Fire Ecology</i>, <i>9</i>(2), 26–39. <a href="https://doi.org/10.4996/fireecology.0902026">https://doi.org/10.4996/fireecology.0902026</a></li>
+    <li><b>NASA DEVELOP.</b> (2025). <i>Sonoran Desert ecological conservation</i> (NTRS No. 20250004924). National Aeronautics and Space Administration.</li>
+    <li><b>Olofsson, P., Foody, G. M., Herold, M., Stehman, S. V., Woodcock, C. E., &amp; Wulder, M. A.</b> (2014). Good practices for estimating area and assessing accuracy of land change. <i>Remote Sensing of Environment</i>, <i>148</i>, 42–57. <a href="https://doi.org/10.1016/j.rse.2014.02.015">https://doi.org/10.1016/j.rse.2014.02.015</a></li>
+    <li><b>Olsson, A. D., van Leeuwen, W. J. D., &amp; Marsh, S. E.</b> (2011). Feasibility of invasive grass detection in a desertscrub community using hyperspectral field measurements and Landsat TM imagery. <i>Remote Sensing</i>, <i>3</i>(10), 2283–2304. <a href="https://doi.org/10.3390/rs3102283">https://doi.org/10.3390/rs3102283</a></li>
+    <li><b>Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schröder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., &amp; Dormann, C. F.</b> (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <i>Ecography</i>, <i>40</i>(8), 913–929. <a href="https://doi.org/10.1111/ecog.02881">https://doi.org/10.1111/ecog.02881</a></li>
+    <li><b>Wallace, C. S. A., Walker, J. J., Skirvin, S. M., Patrick-Birdwell, C., Weltzin, J. F., &amp; Raichle, H.</b> (2016). Mapping presence and predicting phenological status of invasive buffelgrass in southern Arizona using MODIS, climate and citizen science observation data. <i>Remote Sensing</i>, <i>8</i>(7), 524. <a href="https://doi.org/10.3390/rs8070524">https://doi.org/10.3390/rs8070524</a></li>
+    <li><b>Wilder, B. T., Jarnevich, C. S., Baldwin, E., Black, J. S., Franklin, K. A., Grissom, P., Hovanes, K. A., Olsson, A., et al.</b> (2021). Grassification and fast-evolving fire connectivity and risk in the Sonoran Desert, United States. <i>Frontiers in Ecology and Evolution</i>, <i>9</i>, 655561. <a href="https://doi.org/10.3389/fevo.2021.655561">https://doi.org/10.3389/fevo.2021.655561</a></li>
+  </ul>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <p><b>Mehedi Hasan</b> · PhD student, Environmental Health Sciences, University of Arizona.<br>
+     GIST 501B — Remote Sensing Science · Mini Project, Fall 2026.</p>
+  <p>Field records: U.S. Geological Survey (CC0 1.0). Satellite Embedding V1 and Sentinel-2 via Google
+     Earth Engine. NAIP imagery courtesy USDA. County and state boundaries: US Census Bureau.
+     Figure 1 is an original illustration, not a photograph.</p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var btn=document.getElementById('tbtn');
+try{var sv=localStorage.getItem('bg-theme'); if(sv) document.documentElement.setAttribute('data-theme',sv);}catch(e){}
+btn.addEventListener('click',function(){
+  var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',n);
+  try{localStorage.setItem('bg-theme',n);}catch(e){}
+  redraw();
+});
+var links=[].slice.call(document.querySelectorAll('.nv a'));
+var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+120,b=0;
+  secs.forEach(function(s,i){if(s&&s.offsetTop<=y)b=i;});
+  links.forEach(function(a,i){a.classList.toggle('on',i===b);});}
+window.addEventListener('scroll',spy,{passive:true}); spy();
+
+var m17=document.getElementById('m17'), m24=document.getElementById('m24');
+[].forEach.call(document.querySelectorAll('[data-map]'),function(b){
+  b.addEventListener('click',function(){
+    var y=b.getAttribute('data-map');
+    [].forEach.call(document.querySelectorAll('[data-map]'),function(o){
+      o.setAttribute('aria-pressed',o===b?'true':'false');});
+    if(y==='2017'){m17.removeAttribute('data-off');m24.setAttribute('data-off','');}
+    else{m24.removeAttribute('data-off');m17.setAttribute('data-off','');}});});
+
+[].forEach.call(document.querySelectorAll('[data-tab]'),function(b){
+  b.addEventListener('click',function(){
+    var t=document.getElementById('t-'+b.getAttribute('data-tab'));
+    var on=t.classList.toggle('on');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.textContent=on?'Hide the numbers':'Show the numbers';});});
+
+function tipFor(h){var t=document.createElement('div');t.className='tip';h.appendChild(t);return t;}
+function bindTip(h,tip,sel){
+  h.addEventListener('mousemove',function(e){
+    var el=e.target.closest(sel);
+    if(!el){tip.style.opacity=0;return;}
+    tip.innerHTML=el.getAttribute('data-tip');tip.style.opacity=1;
+    var r=h.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,w=tip.offsetWidth;
+    tip.style.left=Math.max(4,Math.min(x-w/2,r.width-w-4))+'px';
+    tip.style.top=(y-tip.offsetHeight-12)+'px';});
+  h.addEventListener('mouseleave',function(){tip.style.opacity=0;});}
+
+var NS='http://www.w3.org/2000/svg';
+function svg(w,h){var s=document.createElementNS(NS,'svg');s.setAttribute('class','chart');
+  s.setAttribute('viewBox','0 0 '+w+' '+h);s.setAttribute('preserveAspectRatio','xMidYMid meet');return s;}
+function el(p,n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function txt(p,x,y,s,c,an){var t=el(p,'text',{x:x,y:y,class:c||'lab'});
+  if(an)t.setAttribute('text-anchor',an);t.textContent=s;return t;}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function Wof(h){return Math.max(330,Math.round(h.clientWidth||900));}
+
+var LADDER=[
+ {k:'Satellite embeddings (whole year)',s:'Embeddings',n:'64 numbers · 10 m',auc:.896,oa:.834,hi:true},
+ {k:'Terrain and climate only',s:'Terrain only',n:'4 variables · no imagery',auc:.856,oa:.772},
+ {k:'Sentinel-2, four seasons',s:'S2 seasons',n:'36 bands · 10–20 m',auc:.840,oa:.764},
+ {k:'NAIP aerial photos',s:'NAIP 0.6 m',n:'10 bands · 0.6 m',auc:.837,oa:.759},
+ {k:'Sentinel-2, whole year averaged',s:'S2 average',n:'9 bands · 10–20 m',auc:.795,oa:.720}
+];
+var SEASON={lab:['Spring dry\n(Apr–Jun)','Monsoon\n(Jul–Sep)','Autumn\n(Oct–Dec)','Winter\n(Jan–Mar)','Whole year'],
+  sh:['Spring','Monsoon','Autumn','Winter','Year'],
+  a:[.826,.755,.756,.802,.788], b:[.800,.790,.799,.748,.795]};
+var PREV=[{p:50,v:.802},{p:10,v:.309},{p:5,v:.175},{p:2,v:.076},{p:1,v:.039}];
+var SEARCH=[[0,0],[2.1,30.4],[4.5,61.3],[9.4,79.8],[18.3,91.7],[33.9,98.1],[60,99.3],[100,100]];
+var PATCH=[{k:'alone',v:67.2,n:119},{k:'1',v:79.8,n:119},{k:'2',v:84.4,n:167},
+           {k:'3–5',v:88.8,n:501},{k:'6+',v:95.0,n:694}];
+var TEMP=[{y:2017,v:.886},{y:2018,v:.892},{y:2021,v:.893},{y:2024,v:.895}];
+
+/* ---------- Fig 1: illustration ---------- */
+function drawPlant(){
+  var host=document.getElementById('f-plant'); host.innerHTML='';
+  var W=Wof(host), N=W<700, H=N?620:330;
+  var s=svg(W,H); host.appendChild(s);
+  var GROUND='#d9cdb8', SHRUB='#6f8f5f', SHRUB2='#5a7a4e', CACT='#4e7a4a',
+      GRASS=css('--ac'), GRASS2='#c9a15a', T1=css('--t1'), T2=css('--t2'), LN=css('--line');
+  var pw = N? W-24 : (W-34)/2, ph = N? 250 : 236;
+  function panel(ox,oy,invaded,title,sub){
+    var g=el(s,'g',{transform:'translate('+ox+','+oy+')'});
+    el(g,'rect',{x:0,y:0,width:pw,height:ph,rx:10,fill:'#f7f4ee',stroke:LN});
+    el(g,'rect',{x:0,y:ph-54,width:pw,height:54,fill:GROUND,rx:0});
+    el(g,'path',{d:'M0 '+(ph-54)+' h'+pw,stroke:'#c3b69f','stroke-width':1});
+    // gravel
+    for(var i=0;i<46;i++){
+      var gx=(i*37.3)%(pw-12)+6, gy=ph-48+((i*17)%42);
+      el(g,'circle',{cx:gx,cy:gy,r:((i%3)+1)*.7,fill:'#c6b79e',opacity:.75});
+    }
+    // saguaro
+    function saguaro(x,sc){
+      var gg=el(g,'g',{transform:'translate('+x+','+(ph-54)+') scale('+sc+')'});
+      el(gg,'path',{d:'M0 0 V-96 a9 9 0 0 1 18 0 V0 Z',fill:CACT});
+      el(gg,'path',{d:'M3 -58 h-20 a8 8 0 0 0-8 8 v26 a7 7 0 0 0 14 0 v-20 h14 Z',fill:CACT});
+      el(gg,'path',{d:'M15 -70 h18 a8 8 0 0 1 8 8 v34 a7 7 0 0 1-14 0 v-28 h-12 Z',fill:CACT});
+    }
+    // shrub
+    function shrub(x,sc,c){
+      var gg=el(g,'g',{transform:'translate('+x+','+(ph-54)+') scale('+sc+')'});
+      el(gg,'ellipse',{cx:0,cy:-31,rx:26,ry:18,fill:c,opacity:.38});
+      for(var k=-4;k<=4;k++){
+        var a=-Math.PI/2 + k*0.21, L=30+((Math.abs(k)*5)%12);
+        el(gg,'line',{x1:0,y1:-2,x2:Math.cos(a)*L,y2:-6+Math.sin(a)*L,
+          stroke:c,'stroke-width':2.2,'stroke-linecap':'round'});
+      }
+      el(gg,'path',{d:'M0 0 V-14',stroke:'#6b5a42','stroke-width':3,'stroke-linecap':'round'});
+    }
+    function tussock(x,sc){
+      var gg=el(g,'g',{transform:'translate('+x+','+(ph-52)+') scale('+sc+')'});
+      for(var k=-6;k<=6;k++){
+        var tip=-34-((k*k)*-0.5)-8;
+        el(gg,'path',{d:'M0 0 Q'+(k*2.4)+' '+(tip*0.6)+' '+(k*5.2)+' '+tip,
+          stroke:invaded?GRASS:GRASS,fill:'none','stroke-width':1.7,'stroke-linecap':'round',opacity:.92});
+      }
+      el(gg,'path',{d:'M0 0 V-46',stroke:GRASS2,'stroke-width':2});
+      el(gg,'ellipse',{cx:0,cy:-52,rx:4.2,ry:11,fill:GRASS2});
+      for(var b=0;b<9;b++) el(gg,'line',{x1:0,y1:-46-b*1.5,x2:(b%2?7:-7),y2:-52-b*1.6,
+        stroke:GRASS2,'stroke-width':.8,opacity:.85});
+    }
+    saguaro(pw*0.17,0.82); shrub(pw*0.45,1.0,SHRUB); shrub(pw*0.72,0.85,SHRUB2);
+    saguaro(pw*0.88,0.6);
+    if(invaded){ [0.05,0.12,0.26,0.33,0.40,0.53,0.60,0.67,0.79,0.86,0.95].forEach(function(f,i){
+      tussock(pw*f, 0.80+((i%3)*0.13)); }); }
+    // gap / fire annotation
+    if(!invaded){
+      el(g,'path',{d:'M'+(pw*0.52)+' '+(ph-24)+' H'+(pw*0.665),stroke:'#9a8c74','stroke-width':1.3});
+      el(g,'path',{d:'M'+(pw*0.52)+' '+(ph-28)+' v8 M'+(pw*0.665)+' '+(ph-28)+' v8',
+        stroke:'#9a8c74','stroke-width':1.3});
+      txt(g,pw*0.593,ph-30,'bare gap','axis','middle').setAttribute('fill','#8a7c66');
+    } else {
+      el(g,'rect',{x:pw*0.30,y:ph-128,width:pw*0.44,height:26,rx:13,
+        fill:'#ffffff',opacity:.92});
+      var fg=el(g,'g',{transform:'translate('+(pw*0.345)+','+(ph-108)+')'});
+      el(fg,'path',{d:'M0 0 c-8-9-4-16 0-22 3 6 8 5 8 12a8 8 0 0 1-16 2c0-3 1-5 2-6',
+        fill:'#e3762e'});
+      txt(g,pw*0.375,ph-110,'fire can run right across','lab','start')
+        .setAttribute('fill','#b4591f');
+      el(g,'path',{d:'M'+(pw*0.06)+' '+(ph-62)+' H'+(pw*0.95),
+        stroke:'#e3762e','stroke-width':1.6,'stroke-dasharray':'5 4',opacity:.65});
+    }
+    txt(g,12,24,title,'labv').setAttribute('font-size','14');
+    txt(g,12,42,sub,'axis');
+    return g;
+  }
+  if(N){
+    panel(12,0,false,'Healthy desert','plants apart · fire stops at the gaps');
+    panel(12,ph+22,true,'After buffelgrass','gaps filled · fire keeps going');
+    txt(s,12,2*ph+56,'Buffelgrass: a dense clump of fine leaves with a bristly seed spike.','axis');
+    txt(s,12,2*ph+74,'It stays standing and dry for months after it sets seed.','axis');
+  } else {
+    panel(0,0,false,'Healthy desert','plants apart · fire stops at the gaps');
+    panel(pw+34,0,true,'After buffelgrass','gaps filled · fire keeps going');
+    txt(s,0,ph+28,'Buffelgrass grows as a dense clump of fine leaves topped by a bristly seed spike. After it sets seed it stays','axis');
+    txt(s,0,ph+46,'standing and dry for months — which is exactly what a fire needs. Original illustration, not to scale.','axis');
+  }
+}
+
+/* ---------- Fig 3: workflow ---------- */
+function drawFlow(){
+  var host=document.getElementById('f-flow'); host.innerHTML='';
+  var W=Wof(host), N=W<700, H=N?440:240;
+  var s=svg(W,H); host.appendChild(s);
+  var A=css('--ac'),L=css('--line2'),S2=css('--s2'),T2=css('--t2');
+  var B=[{t:'Field records',d:['1,600 confirmed spots','1,587 comparison points']},
+         {t:'Five imagery types',d:['terrain · aerial photos','2 × satellite · embeddings'],hi:true},
+         {t:'Split by map square',d:['1 km squares','426 of them, kept whole']},
+         {t:'Train the model',d:['random forest','tested on unseen squares']},
+         {t:'Four questions',d:['which imagery · which season','how reliable · did it change']}];
+  var n=B.length;
+  if(N){
+    var bh=(H-16)/n;
+    B.forEach(function(b,i){var y=8+i*bh;
+      el(s,'rect',{x:16,y:y,width:W-32,height:bh-14,rx:9,fill:b.hi?css('--acs'):S2,
+        stroke:b.hi?A:L,'stroke-width':b.hi?1.6:1});
+      txt(s,30,y+22,(i+1)+'.  '+b.t,'labv');
+      b.d.forEach(function(d,j){txt(s,30,y+40+j*15,d,'axis');});});
+  } else {
+    var gap=13, bw=(W-gap*(n-1))/n, bh2=142, top=30;
+    B.forEach(function(b,i){var x=i*(bw+gap);
+      el(s,'rect',{x:x,y:top,width:bw,height:bh2,rx:10,fill:b.hi?css('--acs'):S2,
+        stroke:b.hi?A:L,'stroke-width':b.hi?1.6:1});
+      txt(s,x+bw/2,top-11,'Step '+(i+1),'axis','middle');
+      txt(s,x+bw/2,top+32,b.t,'labv','middle');
+      b.d.forEach(function(d,j){txt(s,x+bw/2,top+58+j*18,d,'axis','middle');});
+      if(i<n-1){var ax=x+bw+2,cy=top+bh2/2;
+        el(s,'line',{x1:ax,y1:cy,x2:ax+gap-4,y2:cy,stroke:T2,'stroke-width':1.5});
+        el(s,'polygon',{points:(ax+gap-4)+','+cy+' '+(ax+gap-9)+','+(cy-4)+' '+(ax+gap-9)+','+(cy+4),fill:T2});}});
+    txt(s,0,H-8,'Only the imagery changes between runs — same points, same squares, same model.','axis');
+  }
+}
+
+/* ---------- Fig 4 ---------- */
+function drawLadder(){
+  var host=document.getElementById('f-ladder'); host.innerHTML='';
+  var W=Wof(host),N=W<680,H=N?280:300,L=N?104:244,R=N?48:66,T=N?16:20,B=38,x0=.70,x1=.92;
+  var s=svg(W,H); host.appendChild(s);
+  var iw=W-L-R, bh=(H-T-B)/LADDER.length;
+  var X=function(v){return L+(v-x0)/(x1-x0)*iw;};
+  for(var g=x0;g<=x1+1e-9;g+=(N?.1:.05)){
+    el(s,'line',{x1:X(g),x2:X(g),y1:T-6,y2:H-B,class:'gl'});
+    txt(s,X(g),H-B+17,g.toFixed(2),'axis','middle');}
+  txt(s,L+iw/2,H-B+33,'Detection score (AUC) — higher is better','axis','middle');
+  el(s,'line',{x1:L,x2:L,y1:T-6,y2:H-B,class:'base'});
+  LADDER.forEach(function(d,i){
+    var y=T+i*bh,h=Math.min(22,bh*.5),cy=y+bh/2-h/2;
+    el(s,'rect',{x:L,y:cy,width:Math.max(2,X(d.auc)-L),height:h,rx:4,
+      fill:d.hi?css('--ac'):css('--line2'),style:'cursor:pointer',
+      'data-tip':'<b>'+d.k+'</b><br>'+d.n+'<br>AUC '+d.auc.toFixed(3)});
+    txt(s,L-9,cy+h/2+4,N?d.s:d.k,d.hi?'labv':'lab','end');
+    txt(s,X(d.auc)+8,cy+h/2+4,d.auc.toFixed(3),d.hi?'labv':'lab');});
+  bindTip(host,tipFor(host),'rect[data-tip]');
+  document.getElementById('t-ladder').innerHTML=
+   '<table><thead><tr><th>Imagery</th><th>Detail</th><th class="num">AUC</th>'+
+   '<th class="num">Overall accuracy</th></tr></thead><tbody>'+
+   LADDER.map(function(d){return '<tr'+(d.hi?' class="hl"':'')+'><td>'+d.k+'</td><td>'+d.n+
+     '</td><td class="num">'+d.auc.toFixed(3)+'</td><td class="num">'+d.oa.toFixed(3)+
+     '</td></tr>';}).join('')+'</tbody></table>';
+}
+
+/* ---------- Fig 5 ---------- */
+function drawSeason(){
+  var host=document.getElementById('f-season'); host.innerHTML='';
+  var W=Wof(host),N=W<680,H=N?268:300,L=N?42:52,R=N?10:18,T=20,B=N?46:58,y0=.70,y1=.86;
+  var s=svg(W,H); host.appendChild(s);
+  var iw=W-L-R, ih=H-T-B, n=SEASON.lab.length, gw=iw/n;
+  var Y=function(v){return T+ih-(v-y0)/(y1-y0)*ih;};
+  for(var g=y0;g<=y1+1e-9;g+=.04){
+    el(s,'line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),class:'gl'});
+    txt(s,L-9,Y(g)+4,g.toFixed(2),'axis','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(y0),y2:Y(y0),class:'base'});
+  txt(s,L-9,T-7,'AUC','axis','end');
+  var c1=css('--c1'),c2=css('--c2'),bw=Math.min(38,gw*.3);
+  SEASON.lab.forEach(function(lb,i){
+    var cx=L+gw*i+gw/2;
+    [[SEASON.a[i],c1,'2021',-1],[SEASON.b[i],c2,'2024',1]].forEach(function(p){
+      var v=p[0],x=(p[3]<0)?cx-bw-1:cx+1;
+      el(s,'rect',{x:x,y:Y(v),width:bw,height:Math.max(2,Y(y0)-Y(v)),rx:4,fill:p[1],
+        style:'cursor:pointer','data-tip':'<b>'+lb.replace('\n',' ')+'</b><br>'+p[2]+' · AUC '+v.toFixed(3)});
+      if(!N) txt(s,x+bw/2,Y(v)-6,v.toFixed(3),'lab','middle').setAttribute('font-size','10.5');});
+    if(N){txt(s,cx,H-B+19,SEASON.sh[i],'lab','middle');}
+    else{lb.split('\n').forEach(function(ln,j){txt(s,cx,H-B+19+j*14,ln,'lab','middle');});}
+    if(i===0) txt(s,cx,H-B+(N?33:49),'← best','axis','middle').setAttribute('fill',css('--ac'));});
+  bindTip(host,tipFor(host),'rect[data-tip]');
+  document.getElementById('t-season').innerHTML=
+   '<table><thead><tr><th>Season</th><th class="num">2021 (wet)</th><th class="num">2024 (normal)</th></tr></thead><tbody>'+
+   SEASON.lab.map(function(l,i){return '<tr'+(i===0?' class="hl"':'')+'><td>'+l.replace('\n',' ')+
+     '</td><td class="num">'+SEASON.a[i].toFixed(3)+'</td><td class="num">'+SEASON.b[i].toFixed(3)+
+     '</td></tr>';}).join('')+'</tbody></table>';
+}
+
+/* ---------- Fig 6 ---------- */
+function drawPrev(){
+  var host=document.getElementById('f-prev'); host.innerHTML='';
+  var W=Wof(host),N=W<680,H=N?256:290,L=N?40:52,R=N?10:18,T=26,B=N?48:58;
+  var s=svg(W,H); host.appendChild(s);
+  var iw=W-L-R,ih=H-T-B,gw=iw/PREV.length;
+  var Y=function(v){return T+ih-v/0.9*ih;};
+  [0,.2,.4,.6,.8].forEach(function(g){
+    el(s,'line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),class:'gl'});
+    txt(s,L-9,Y(g)+4,Math.round(g*100)+'%','axis','end');});
+  el(s,'line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),class:'base'});
+  txt(s,0,T-10,'How often "found it" is right','axis','start');
+  var bw=Math.min(62,gw*.5);
+  PREV.forEach(function(d,i){
+    var cx=L+gw*i+gw/2,f=i===0;
+    el(s,'rect',{x:cx-bw/2,y:Y(d.v),width:bw,height:Math.max(2,Y(0)-Y(d.v)),rx:4,
+      fill:f?css('--line2'):css('--c1'),style:'cursor:pointer',
+      'data-tip':'<b>'+(f?'50/50 test set':'If '+d.p+'% of the park has buffelgrass')+'</b><br>'+
+        Math.round(d.v*100)+'% of "found it" calls are correct'});
+    txt(s,cx,Y(d.v)-9,Math.round(d.v*100)+'%','labv','middle');
+    txt(s,cx,H-B+19,f?'test set':d.p+'%','lab','middle');});
+  if(!N){txt(s,L+gw*0.5,H-B+37,'what papers report','axis','middle');
+    txt(s,L+gw*3.0,H-B+37,'what the real park is like','axis','middle');}
+  else txt(s,L+iw/2,H-B+36,'how much of the park is really buffelgrass','axis','middle');
+  bindTip(host,tipFor(host),'rect[data-tip]');
+  document.getElementById('t-prev').innerHTML=
+   '<table><thead><tr><th>Situation</th><th class="num">"Found it" calls that are correct</th></tr></thead><tbody>'+
+   PREV.map(function(d,i){return '<tr'+(d.p===2?' class="hl"':'')+'><td>'+
+     (i===0?'Balanced 50/50 test set':'Park is '+d.p+'% buffelgrass')+'</td><td class="num">'+
+     (d.v*100).toFixed(1)+'%</td></tr>';}).join('')+
+   '<tr><td>Catches real patches (sensitivity)</td><td class="num">88.7%</td></tr>'+
+   '<tr><td>Correctly skips empty ground (specificity)</td><td class="num">77.9%</td></tr></tbody></table>';
+}
+
+/* ---------- Fig 7 ---------- */
+function drawSearch(){
+  var host=document.getElementById('f-search'); host.innerHTML='';
+  var W=Wof(host),N=W<680,H=N?290:330,L=N?42:56,R=N?18:84,T=N?22:24,B=N?48:54;
+  var s=svg(W,H); host.appendChild(s);
+  var iw=W-L-R,ih=H-T-B;
+  var X=function(v){return L+v/100*iw;},Y=function(v){return T+ih-v/100*ih;};
+  (N?[0,50,100]:[0,20,40,60,80,100]).forEach(function(g){
+    el(s,'line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),class:'gl'});
+    txt(s,L-9,Y(g)+4,g+'%','axis','end');
+    txt(s,X(g),H-B+19,g+'%','axis','middle');});
+  el(s,'line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),class:'base'});
+  el(s,'line',{x1:L,x2:L,y1:T,y2:Y(0),class:'base'});
+  txt(s,L+iw/2,H-B+37,'How much of the park you search','axis','middle');
+  txt(s,0,T-12,'Patches you find','axis','start');
+  el(s,'line',{x1:X(0),y1:Y(0),x2:X(100),y2:Y(100),stroke:css('--t3'),'stroke-width':2,'stroke-dasharray':'5 5'});
+  if(!N) txt(s,X(100)+7,Y(100)+4,'random','axis');
+  el(s,'path',{d:SEARCH.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join(' '),
+    fill:'none',stroke:css('--c1'),'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+  if(!N) txt(s,X(100)+7,Y(100)-15,'model','labv').setAttribute('fill',css('--c1'));
+  SEARCH.forEach(function(p){el(s,'circle',{cx:X(p[0]),cy:Y(p[1]),r:8,fill:'transparent',style:'cursor:pointer',
+    'data-tip':'<b>Search '+p[0].toFixed(1)+'% of the park</b><br>find '+p[1].toFixed(1)+'% of known patches'});});
+  var op=SEARCH[3];
+  el(s,'line',{x1:X(op[0]),y1:Y(0),x2:X(op[0]),y2:Y(op[1]),stroke:css('--ac'),'stroke-width':1.5,'stroke-dasharray':'3 4'});
+  el(s,'line',{x1:L,y1:Y(op[1]),x2:X(op[0]),y2:Y(op[1]),stroke:css('--ac'),'stroke-width':1.5,'stroke-dasharray':'3 4'});
+  el(s,'circle',{cx:X(op[0]),cy:Y(op[1]),r:5.5,fill:css('--ac'),stroke:css('--s1'),'stroke-width':2});
+  var ax=X(N?18:25),ay=Y(N?68:62);
+  el(s,'path',{d:'M'+X(op[0])+' '+Y(op[1])+' L'+(ax-10)+' '+(ay-20),fill:'none',
+    stroke:css('--ac'),'stroke-width':1.2,opacity:.55});
+  var g=el(s,'g',{});
+  txt(g,ax,ay-20,'the sweet spot','labv').setAttribute('fill',css('--ac'));
+  txt(g,ax,ay-2,'search 9.4% of the park','lab');
+  txt(g,ax,ay+15,'find 79.8% of the patches','lab');
+  txt(g,ax,ay+33,'8.5× better than random','axis');
+  bindTip(host,tipFor(host),'circle[data-tip]');
+  document.getElementById('t-search').innerHTML=
+   '<table><thead><tr><th class="num">Search this much</th><th class="num">Find this many</th>'+
+   '<th class="num">Times better than random</th></tr></thead><tbody>'+
+   [[33.9,98.1],[18.3,91.7],[9.4,79.8],[4.5,61.3],[2.1,30.4]].map(function(r){
+     return '<tr'+(r[0]===9.4?' class="hl"':'')+'><td class="num">'+r[0].toFixed(1)+'%</td>'+
+     '<td class="num">'+r[1].toFixed(1)+'%</td><td class="num">'+(r[1]/r[0]).toFixed(1)+'×</td></tr>';}).join('')+
+   '</tbody></table>';
+}
+
+/* ---------- Fig 8 ---------- */
+function drawPatch(){
+  var host=document.getElementById('f-patch'); host.innerHTML='';
+  var W=Wof(host),N=W<680,H=N?240:262,L=N?40:52,R=N?10:18,T=24,B=N?48:56;
+  var s=svg(W,H); host.appendChild(s);
+  var iw=W-L-R,ih=H-T-B,gw=iw/PATCH.length;
+  var Y=function(v){return T+ih-v/105*ih;};
+  [0,25,50,75,100].forEach(function(g){
+    el(s,'line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),class:'gl'});
+    txt(s,L-9,Y(g)+4,g+'%','axis','end');});
+  el(s,'line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),class:'base'});
+  txt(s,0,T-10,'Found by the model','axis','start');
+  var bw=Math.min(62,gw*.5);
+  PATCH.forEach(function(d,i){
+    var cx=L+gw*i+gw/2;
+    el(s,'rect',{x:cx-bw/2,y:Y(d.v),width:bw,height:Math.max(2,Y(0)-Y(d.v)),rx:4,
+      fill:css('--ac'),opacity:(0.58+0.42*i/(PATCH.length-1)).toFixed(2),style:'cursor:pointer',
+      'data-tip':'<b>'+(d.k==='alone'?'Isolated plant':d.k+' neighbours within 250 m')+'</b><br>'+
+        d.v.toFixed(1)+'% found · '+d.n+' locations'});
+    txt(s,cx,Y(d.v)-9,Math.round(d.v)+'%','labv','middle');
+    txt(s,cx,H-B+19,d.k,'lab','middle');});
+  txt(s,L+iw/2,H-B+37,'Neighbouring patches within 250 m','axis','middle');
+  bindTip(host,tipFor(host),'rect[data-tip]');
+  document.getElementById('t-patch').innerHTML=
+   '<table><thead><tr><th>Neighbours within 250 m</th><th class="num">Locations</th>'+
+   '<th class="num">Found</th></tr></thead><tbody>'+
+   PATCH.map(function(d){return '<tr><td>'+(d.k==='alone'?'none — isolated':d.k)+'</td><td class="num">'+
+     d.n+'</td><td class="num">'+d.v.toFixed(1)+'%</td></tr>';}).join('')+'</tbody></table>';
+}
+
+/* ---------- Fig 9 ---------- */
+function drawTemp(){
+  var host=document.getElementById('f-temp'); host.innerHTML='';
+  var W=Wof(host),N=W<680,H=N?240:252,L=N?42:56,R=N?22:104,T=26,B=N?44:46;
+  var s=svg(W,H); host.appendChild(s);
+  var iw=W-L-R,ih=H-T-B,y0=.86,y1=.92;
+  var X=function(y){return L+(y-2017)/(2024-2017)*iw;};
+  var Y=function(v){return T+ih-(v-y0)/(y1-y0)*ih;};
+  for(var g=y0;g<=y1+1e-9;g+=.02){
+    el(s,'line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),class:'gl'});
+    txt(s,L-9,Y(g)+4,g.toFixed(2),'axis','end');}
+  el(s,'line',{x1:L,x2:W-R,y1:Y(y0),y2:Y(y0),class:'base'});
+  txt(s,L-9,T-10,'AUC','axis','end');
+  el(s,'path',{d:TEMP.map(function(p,i){return (i?'L':'M')+X(p.y).toFixed(1)+' '+Y(p.v).toFixed(1);}).join(' '),
+    fill:'none',stroke:css('--c1'),'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'});
+  TEMP.forEach(function(p){
+    el(s,'circle',{cx:X(p.y),cy:Y(p.v),r:5,fill:css('--c1'),stroke:css('--s1'),'stroke-width':2,
+      style:'cursor:pointer','data-tip':'<b>'+p.y+'</b><br>AUC '+p.v.toFixed(3)});
+    txt(s,X(p.y),Y(p.v)-14,p.v.toFixed(3),'lab','middle').setAttribute('font-size','11.5');
+    txt(s,X(p.y),H-B+19,p.y,'lab','middle');});
+  if(!N){txt(s,W-R+10,Y(TEMP[3].v)+3,'basically flat','labv');
+    txt(s,W-R+10,Y(TEMP[3].v)+20,'across eight years','axis');}
+  else txt(s,L+iw/2,T+ih-6,'basically flat across eight years','axis','middle');
+  bindTip(host,tipFor(host),'circle[data-tip]');
+  document.getElementById('t-temp').innerHTML=
+   '<table><thead><tr><th>What</th><th class="num">Value</th></tr></thead><tbody>'+
+   TEMP.map(function(p){return '<tr><td>Detection score, '+p.y+'</td><td class="num">'+p.v.toFixed(3)+'</td></tr>';}).join('')+
+   '<tr><td>Years agree with each other</td><td class="num">94.6%</td></tr>'+
+   '<tr class="hl"><td>So the year-to-year wobble is</td><td class="num">5.4%</td></tr>'+
+   '<tr><td>Mapped area 2017 → 2024</td><td class="num">9,038 → 8,604 ha</td></tr>'+
+   '<tr class="hl"><td>Apparent change (smaller than the wobble)</td><td class="num">−4.8%</td></tr>'+
+   '</tbody></table>';
+}
+
+function redraw(){drawPlant();drawFlow();drawLadder();drawSeason();drawPrev();drawSearch();drawPatch();drawTemp();}
+redraw();
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(redraw,180);});
+})();
+</script>
+</body>
+</html>
